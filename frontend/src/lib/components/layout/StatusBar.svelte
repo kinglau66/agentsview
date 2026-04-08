@@ -2,7 +2,11 @@
   import { onMount } from "svelte";
   import { sync } from "../../stores/sync.svelte.js";
   import { ui } from "../../stores/ui.svelte.js";
-  import { formatNumber, formatRelativeTime } from "../../utils/format.js";
+  import {
+    formatNumber,
+    formatRelativeTime,
+    formatTimestamp,
+  } from "../../utils/format.js";
 
   const RELATIVE_TIME_REFRESH_MS = 10_000;
   const isMac = navigator.platform.toUpperCase().includes("MAC");
@@ -30,6 +34,10 @@
       ? formatRelativeTime(sync.lastSync)
       : null;
   });
+
+  let lastSyncTimestamp = $derived(
+    sync.lastSync ? formatTimestamp(sync.lastSync) : null,
+  );
 
   onMount(() => {
     const interval = window.setInterval(() => {
@@ -103,7 +111,9 @@
       <span class="sync-progress">{progressText}</span>
     {:else if lastSyncText}
       {#if sync.versionMismatch}<span class="sep">&middot;</span>{/if}
-      <span>synced {lastSyncText}</span>
+      <span title={lastSyncTimestamp ?? undefined}>
+        synced {lastSyncText}
+      </span>
     {/if}
     {#if sync.serverVersion}
       {#if sync.versionMismatch || progressText || sync.lastSync}

@@ -41,9 +41,23 @@ describe("StatusBar", () => {
     });
 
     await tick();
+    const syncLabel = document.querySelector(
+      ".status-right span:last-of-type",
+    );
+    const expectedTitle = new Date(sync.lastSync!).toLocaleString(
+      undefined,
+      {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      },
+    );
+
     expect(document.body.textContent).toContain(
       "synced just now",
     );
+    expect(syncLabel?.getAttribute("title")).toBe(expectedTitle);
 
     await vi.advanceTimersByTimeAsync(70_000);
     await tick();
