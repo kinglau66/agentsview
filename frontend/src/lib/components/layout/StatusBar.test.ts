@@ -1,0 +1,57 @@
+// @vitest-environment jsdom
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { mount, tick, unmount } from "svelte";
+// @ts-ignore
+import StatusBar from "./StatusBar.svelte";
+import { sync } from "../../stores/sync.svelte.js";
+
+describe("StatusBar", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-04-08T05:00:00Z"));
+    sync.syncing = false;
+    sync.progress = null;
+    sync.lastSync = "2026-04-08T05:00:00Z";
+    sync.stats = null;
+    sync.serverVersion = null;
+    sync.versionMismatch = false;
+  });
+
+  afterEach(() => {
+    document.body.innerHTML = "";
+    vi.useRealTimers();
+    sync.lastSync = null;
+    sync.stats = null;
+    sync.serverVersion = null;
+    sync.versionMismatch = false;
+    sync.progress = null;
+    sync.syncing = false;
+  });
+
+  it("refreshes the sync label as time passes", async () => {
+    const component = mount(StatusBar, {
+      target: document.body,
+    });
+
+    await tick();
+    expect(document.body.textContent).toContain(
+      "synced just now",
+    );
+
+    await vi.advanceTimersByTimeAsync(70_000);
+    await tick();
+
+    expect(document.body.textContent).toContain(
+      "synced 1m ago",
+    );
+
+    unmount(component);
+  });
+});
